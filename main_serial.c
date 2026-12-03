@@ -25,7 +25,7 @@ int run_simulation(const float *density, int N, int R, int rec_time){
 
     int patient_zero = rand() % total;
     state[patient_zero] = INFECTED;
-    timer[patient_zero] = 1;
+    timer[patient_zero] = 0;
     int infected_amount = 1;
 
     int still_infected = 1;
@@ -66,6 +66,17 @@ int run_simulation(const float *density, int N, int R, int rec_time){
         }
 
         //next grid
+                
+        for (int i = 0; i < total; i++){
+            if (state[i] == INFECTED){
+                timer[i]++;
+                if (timer[i] >= rec_time){
+                    state[i] = IMMUNE;
+                }
+            }
+        }
+
+        
         for (int i = 0; i < total; i++){
             if (next[i] == 1 && state[i] == HEALTHY){
                 state[i] = INFECTED;
@@ -76,18 +87,12 @@ int run_simulation(const float *density, int N, int R, int rec_time){
 
         free(next);
 
-
+        
         still_infected = 0;
-
         for (int i = 0; i < total; i++){
-            if(state [i] == INFECTED){
-                timer[i]++;
-
-                if (timer[i] >= rec_time){
-                    state[i] = IMMUNE;
-                } else {
-                    still_infected = 1;
-                }
+            if (state[i] == INFECTED){
+                still_infected = 1;
+                break;
             }
         }
 
