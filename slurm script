@@ -1,0 +1,40 @@
+#!/bin/bash
+#SBATCH --job-name=disease_scaling
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=32
+#SBATCH --exclusive
+#SBATCH --time=00:30:00
+#SBATCH --output=scaling_%j.out
+#SBATCH --error=scaling_%j.err
+
+
+# Build (clean, from the Makefile)
+make clean
+make gccserial
+make gccshared
+
+INFILE=pop_128_128.dat
+R=4
+REC=3
+RUNS=10000
+REPS=3
+
+# Pin threads so timings are stable
+export OMP_PROC_BIND=close
+export OMP_PLACES=cores
+
+echo "=== SERIAL BASELINE ==="
+for rep in $(seq 1 $REPS); do
+    echo "serial rep $rep"
+    ./gccserial $R $REC $RUNS $INFILE
+done
+
+echo "=== SHARED ==="
+for t in 1 2 4 8 16 32; do
+    export OMP_NUM_THREADS=$t
+    for rep in $(seq 1 $REPS); do
+        echo "threads $t rep $rep"
+        ./gccshared $R $REC $RUNS $INFILE
+    done
+done
